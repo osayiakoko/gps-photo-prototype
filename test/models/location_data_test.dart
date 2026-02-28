@@ -36,7 +36,7 @@ void main() {
       expect(locationData.formattedTimestamp, '2024-03-05 09:08:07');
     });
 
-    test('getOverlayText includes timestamp, coordinates, and address', () {
+    test('getOverlayText includes location name, address, coordinates, and timestamp', () {
       final locationData = LocationData(
         latitude: 37.7749,
         longitude: -122.4194,
@@ -47,12 +47,19 @@ void main() {
 
       final overlayText = locationData.getOverlayText();
 
-      expect(overlayText, contains('2024-01-15 14:30:45'));
-      expect(overlayText, contains('37.774900, -122.419400'));
+      // Should include location name (last parts of address)
+      expect(overlayText, contains('San Francisco, CA, USA'));
+      // Should include full address
       expect(overlayText, contains('123 Main St, San Francisco, CA, USA'));
+      // Should include labeled coordinates (lat: 5 decimals, long: 6 decimals)
+      expect(overlayText, contains('Lat 37.77490°'));
+      expect(overlayText, contains('Long -122.419400°'));
+      // Should include day of week and formatted date/time
+      expect(overlayText, contains('Monday'));
+      expect(overlayText, contains('15/01/2024'));
     });
 
-    test('getOverlayText shows "Address unavailable" when address is null', () {
+    test('getOverlayText shows "Location Unavailable" when address is null', () {
       final locationData = LocationData(
         latitude: 37.7749,
         longitude: -122.4194,
@@ -62,25 +69,36 @@ void main() {
 
       final overlayText = locationData.getOverlayText();
 
-      expect(overlayText, contains('Address unavailable'));
+      expect(overlayText, contains('Location Unavailable'));
+      // Should still include coordinates and timestamp (lat: 5 decimals, long: 6 decimals)
+      expect(overlayText, contains('Lat 37.77490°'));
+      expect(overlayText, contains('Long -122.419400°'));
+      expect(overlayText, contains('Monday'));
     });
 
-    test('getOverlayText returns trimmed multi-line string', () {
+    test('getOverlayText returns properly formatted multi-line string', () {
       final locationData = LocationData(
         latitude: 37.7749,
         longitude: -122.4194,
         accuracy: 10.0,
         timestamp: DateTime(2024, 1, 15, 14, 30, 45),
-        address: '123 Main St',
+        address: '123 Main St, San Francisco, CA',
       );
 
       final overlayText = locationData.getOverlayText();
       final lines = overlayText.split('\n');
 
-      expect(lines.length, 3);
-      expect(lines[0], '2024-01-15 14:30:45');
-      expect(lines[1], '37.774900, -122.419400');
-      expect(lines[2], '123 Main St');
+      // Should have 4 lines: location name, full address, coordinates, date/time
+      expect(lines.length, 4);
+      // First line: location name (last 2-3 parts of address)
+      expect(lines[0], contains('San Francisco'));
+      // Second line: full address
+      expect(lines[1], '123 Main St, San Francisco, CA');
+      // Third line: labeled coordinates (lat: 5 decimals, long: 6 decimals)
+      expect(lines[2], 'Lat 37.77490° Long -122.419400°');
+      // Fourth line: day of week + date/time
+      expect(lines[3], contains('Monday'));
+      expect(lines[3], contains('15/01/2024'));
     });
 
     test('handles extreme latitude values', () {

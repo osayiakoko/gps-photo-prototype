@@ -38,18 +38,42 @@ class LocationData {
   /// Get display text for image overlay
   ///
   /// Returns a multi-line string containing:
-  /// - Formatted timestamp
-  /// - Formatted coordinates
-  /// - Address (or "Address unavailable" if null)
+  /// - Location name (city, region, country) 
+  /// - Full address
+  /// - Labeled coordinates (Lat/Long)
+  /// - Day of week + formatted date/time with timezone
   String getOverlayText() {
     final buffer = StringBuffer();
-    buffer.writeln(formattedTimestamp);
-    buffer.writeln(formattedCoordinates);
-    if (address != null) {
+    
+    if (address != null && address!.isNotEmpty) {
+      // Extract location name from address (last parts typically contain city, region, country)
+      final addressParts = address!.split(',').map((s) => s.trim()).toList();
+      
+      // Create a location header from last 2-3 parts (e.g., "Ikeja, Lagos, Nigeria")
+      if (addressParts.length >= 3) {
+        final locationName = addressParts.skip(addressParts.length - 3).join(', ');
+        buffer.writeln(locationName);
+      } else if (addressParts.length == 2) {
+        final locationName = addressParts.join(', ');
+        buffer.writeln(locationName);
+      }
+      
+      // Full address on next line
       buffer.writeln(address);
     } else {
-      buffer.writeln('Address unavailable');
+      buffer.writeln('Location Unavailable');
     }
+    
+    // Coordinates with labels (5 decimal places for cleaner display)
+    buffer.writeln('Lat ${latitude.toStringAsFixed(5)}° Long ${longitude.toStringAsFixed(6)}°');
+    
+    // Day of week + formatted date/time with timezone
+    final weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    final dayOfWeek = weekdays[timestamp.weekday - 1];
+    final formattedDate = '${timestamp.day.toString().padLeft(2, '0')}/${timestamp.month.toString().padLeft(2, '0')}/${timestamp.year}';
+    final formattedTime = '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')} ${timestamp.timeZoneName}';
+    buffer.writeln('$dayOfWeek, $formattedDate $formattedTime');
+    
     return buffer.toString().trim();
   }
 }

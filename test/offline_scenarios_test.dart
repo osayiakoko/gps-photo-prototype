@@ -128,12 +128,12 @@ void main() {
       // Act: Get overlay text
       final overlayText = locationData.getOverlayText();
 
-      // Assert: Overlay should contain "Address unavailable"
-      expect(overlayText, contains('Address unavailable'),
-          reason: 'Overlay should show "Address unavailable" when address is null');
-      expect(overlayText, contains('37.774900'),
+      // Assert: Overlay should contain "Location Unavailable"
+      expect(overlayText, contains('Location Unavailable'),
+          reason: 'Overlay should show "Location Unavailable" when address is null');
+      expect(overlayText, contains('37.77490'),
           reason: 'Overlay should still show latitude');
-      expect(overlayText, contains('-122.419400'),
+      expect(overlayText, contains('-122.41940'),
           reason: 'Overlay should still show longitude');
     });
 
@@ -201,8 +201,8 @@ void main() {
       // Assert: Complete workflow should succeed
       expect(embeddedPhotoBytes, isNotEmpty,
           reason: 'Offline workflow should produce embedded photo');
-      expect(locationData.getOverlayText(), contains('Address unavailable'),
-          reason: 'Offline workflow should use "Address unavailable" text');
+      expect(locationData.getOverlayText(), contains('Location Unavailable'),
+          reason: 'Offline workflow should use "Location Unavailable" text');
       expect(locationData.latitude, inInclusiveRange(-90.0, 90.0),
           reason: 'GPS coordinates should be valid');
       expect(locationData.longitude, inInclusiveRange(-180.0, 180.0),

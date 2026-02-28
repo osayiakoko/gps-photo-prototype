@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/photo_capture_result.dart';
 import '../services/storage_manager.dart';
+import '../widgets/error_dialog.dart';
 
 /// Preview screen for displaying captured photo with embedded location.
 ///
@@ -55,20 +56,39 @@ class _PreviewScreenState extends State<PreviewScreen> {
           ),
         );
       }
+    } on StorageException catch (e) {
+      setState(() {
+        _errorMessage = e.message;
+        _isSaving = false;
+      });
+
+      // Show specific error dialog based on error type
+      if (mounted) {
+        if (e.message.contains('Insufficient storage')) {
+          await ErrorDialog.showInsufficientStorage(
+            context,
+            onRetry: _savePhoto,
+          );
+        } else {
+          await ErrorDialog.showStorageError(
+            context,
+            message: e.message,
+            onRetry: _savePhoto,
+          );
+        }
+      }
     } catch (e) {
       setState(() {
         _errorMessage = e.toString();
         _isSaving = false;
       });
 
-      // Show error message
+      // Show generic storage error
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to save photo: $e'),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
-          ),
+        await ErrorDialog.showStorageError(
+          context,
+          message: 'Failed to save photo: $e',
+          onRetry: _savePhoto,
         );
       }
     }

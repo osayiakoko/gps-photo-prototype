@@ -6,6 +6,7 @@ import '../services/location_service.dart';
 import '../services/image_processor.dart';
 import '../models/location_data.dart';
 import '../models/photo_capture_result.dart';
+import '../widgets/error_dialog.dart';
 import 'preview_screen.dart';
 
 /// Camera screen for capturing photos with embedded GPS location.
@@ -148,12 +149,48 @@ class _CameraScreenState extends State<CameraScreen> {
         setState(() {
           _locationStatus = 'GPS acquired. Looking up address...';
         });
+      } on LocationServiceDisabledException {
+        // Location services are disabled
+        setState(() {
+          _isCapturing = false;
+          _locationStatus = '';
+        });
+        
+        if (mounted) {
+          await ErrorDialog.showLocationServicesDisabled(
+            context,
+            onOpenSettings: () async {
+              await _permissionManager.openAppSettings();
+            },
+            onCancel: () {
+              // Proceed without location
+              _capturePhotoWithoutLocation();
+            },
+          );
+        }
+        return;
+      } on TimeoutException {
+        // GPS timeout
+        setState(() {
+          _isCapturing = false;
+          _locationStatus = '';
+        });
+        
+        if (mounted) {
+          await ErrorDialog.showLocationTimeout(
+            context,
+            onRetry: _capturePhoto,
+            onProceedWithoutLocation: () {
+              _capturePhotoWithoutLocation();
+            },
+          );
+        }
+        return;
       } catch (e) {
-        // Handle location errors but continue with photo capture
+        // Other location errors - proceed without location
         setState(() {
           _locationStatus = 'Location unavailable';
         });
-        // Create fallback location data
         locationData = LocationData(
           latitude: 0.0,
           longitude: 0.0,
@@ -195,6 +232,77 @@ class _CameraScreenState extends State<CameraScreen> {
       setState(() {
         _errorMessage = 'Failed to capture photo: ${e.toString()}';
       });
+      
+      if (mounted) {
+        await ErrorDialog.showCaptureError(
+          context,
+          onRetry: _capturePhoto,
+        );
+      }
+    } finally {
+      setState(() {
+        _isCapturing = false;
+        _locationStatus = '';
+      });
+    }
+  }
+
+  /// Capture photo without location (fallback)
+  Future<void> _capturePhotoWithoutLocation() async {
+    setState(() {
+      _isCapturing = true;
+      _locationStatus = 'Capturing without location...';
+    });
+
+    try {
+      // Create fallback location data
+      final locationData = LocationData(
+        latitude: 0.0,
+        longitude: 0.0,
+        accuracy: 0.0,
+        timestamp: DateTime.now(),
+        address: null,
+      );
+
+      // Capture photo
+      final photoBytes = await _cameraModule.capturePhoto();
+
+      setState(() {
+        _locationStatus = 'Processing image...';
+      });
+
+      // Embed location on photo
+      final embeddedPhotoBytes = await _imageProcessor.embedLocationOnPhoto(
+        photoBytes: photoBytes,
+        locationData: locationData,
+      );
+
+      // Create result
+      final result = PhotoCaptureResult(
+        photoBytes: embeddedPhotoBytes,
+        locationData: locationData,
+      );
+
+      // Navigate to preview screen
+      if (mounted) {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PreviewScreen(result: result),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'Failed to capture photo: ${e.toString()}';
+      });
+      
+      if (mounted) {
+        await ErrorDialog.showCaptureError(
+          context,
+          onRetry: _capturePhotoWithoutLocation,
+        );
+      }
     } finally {
       setState(() {
         _isCapturing = false;

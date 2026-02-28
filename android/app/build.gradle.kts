@@ -24,7 +24,7 @@ android {
         applicationId = "com.example.gps_photo_prototype"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 21  // Required for GPS Photo Capture feature
+        minSdk = flutter.minSdkVersion  // Required for GPS Photo Capture feature
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

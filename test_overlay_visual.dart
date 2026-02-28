@@ -1,10 +1,13 @@
-/// Quick visual test to see how the overlay looks
+// ignore_for_file: avoid_print
+
+/// Quick visual test to see how the overlay looks.
+/// 
 /// Run with: dart run test_overlay_visual.dart
 /// 
 /// This will create a test image with the overlay and save it to test_output.jpg
+library;
 
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 void main() async {

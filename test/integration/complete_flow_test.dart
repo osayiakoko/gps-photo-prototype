@@ -4,20 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:camera/camera.dart';
 import 'package:gps_photo_prototype/main.dart';
 import 'package:gps_photo_prototype/services/permission_manager.dart';
-import 'package:gps_photo_prototype/services/camera_module.dart';
 import 'package:gps_photo_prototype/services/location_service.dart';
 import 'package:gps_photo_prototype/services/image_processor.dart';
 import 'package:gps_photo_prototype/services/storage_manager.dart';
 import 'package:gps_photo_prototype/models/location_data.dart';
-import 'dart:typed_data';
 import 'dart:io';
-import 'dart:async';
 
 /// Integration tests for complete GPS Photo Capture flow.
 ///
 /// Tests the entire user journey from permissions to saving photos,
 /// including error recovery and retake flows.
-///
 /// **Validates: All Requirements**
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -59,7 +55,8 @@ void main() {
         if (hasPermissionError.evaluate().isNotEmpty) {
           // In test environment, we can't actually grant permissions
           // This test would need to be run on a real device with permissions
-          print('Test requires camera and location permissions');
+          // ignore: avoid_print
+          debugPrint('Test requires camera and location permissions');
           return;
         }
 
@@ -81,7 +78,8 @@ void main() {
         );
         
         if (captureButton.evaluate().isEmpty) {
-          print('Capture button not found - camera may not be initialized');
+          // ignore: avoid_print
+          debugPrint('Capture button not found - camera may not be initialized');
           return;
         }
 
@@ -168,7 +166,8 @@ void main() {
 
         // Check for permissions
         if (find.textContaining('access is required').evaluate().isNotEmpty) {
-          print('Test requires camera and location permissions');
+          // ignore: avoid_print
+          debugPrint('Test requires camera and location permissions');
           return;
         }
 
@@ -190,7 +189,8 @@ void main() {
         );
 
         if (captureButton.evaluate().isEmpty) {
-          print('Capture button not found');
+          // ignore: avoid_print
+          debugPrint('Capture button not found');
           return;
         }
 
@@ -254,10 +254,12 @@ void main() {
         expect(true, isTrue);
       } on MissingPluginException {
         // Plugin not available in test environment - skip
-        print('Skipping test: Plugin not available in test environment');
+        // ignore: avoid_print
+        debugPrint('Skipping test: Plugin not available in test environment');
       } catch (e) {
         // Other exceptions are acceptable in test environment
-        print('Location service error (expected in test env): $e');
+        // ignore: avoid_print
+        debugPrint('Location service error (expected in test env): $e');
       }
     });
 
@@ -382,7 +384,8 @@ void main() {
       } on StorageException catch (e) {
         // Storage plugin not available in test environment
         if (e.message.contains('MissingPluginException')) {
-          print('Skipping storage test: Plugin not available in test environment');
+          // ignore: avoid_print
+          debugPrint('Skipping storage test: Plugin not available in test environment');
         } else {
           rethrow;
         }
@@ -469,7 +472,8 @@ void main() {
         expect(hasAll, isA<bool>());
       } on MissingPluginException {
         // Plugin not available in test environment - skip
-        print('Skipping test: Permission plugin not available in test environment');
+        // ignore: avoid_print
+        debugPrint('Skipping test: Permission plugin not available in test environment');
       }
     });
   });

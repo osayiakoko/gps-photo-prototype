@@ -122,6 +122,7 @@ void main() {
     });
 
     testWidgets('shows camera permission error dialog', (tester) async {
+      // ignore: unused_local_variable
       bool settingsPressed = false;
 
       await tester.pumpWidget(
@@ -160,6 +161,7 @@ void main() {
 
     testWidgets('shows location timeout dialog with retry and cancel', (tester) async {
       bool retryPressed = false;
+      // ignore: unused_local_variable
       bool cancelPressed = false;
 
       await tester.pumpWidget(
@@ -200,6 +202,7 @@ void main() {
     });
 
     testWidgets('shows storage error dialog', (tester) async {
+      // ignore: unused_local_variable
       bool retryPressed = false;
 
       await tester.pumpWidget(

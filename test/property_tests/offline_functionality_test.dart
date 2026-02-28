@@ -1,11 +1,9 @@
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:camera/camera.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:gps_photo_prototype/services/camera_module.dart';
 import 'package:gps_photo_prototype/services/location_service.dart';
 import 'package:gps_photo_prototype/services/storage_manager.dart';
-import 'package:gps_photo_prototype/models/location_data.dart';
 import 'package:image/image.dart' as img;
 import 'dart:io';
 

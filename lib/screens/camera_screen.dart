@@ -361,7 +361,7 @@ class _CameraScreenState extends State<CameraScreen> {
             right: 0,
             child: Container(
               padding: const EdgeInsets.all(16),
-              color: Colors.red.withOpacity(0.9),
+              color: Colors.red.withValues(alpha: 0.9),
               child: Text(
                 _errorMessage!,
                 style: const TextStyle(color: Colors.white),
@@ -380,7 +380,7 @@ class _CameraScreenState extends State<CameraScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.7),
+                color: Colors.black.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -419,7 +419,7 @@ class _CameraScreenState extends State<CameraScreen> {
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
                 colors: [
-                  Colors.black.withOpacity(0.8),
+                  Colors.black.withValues(alpha: 0.8),
                   Colors.transparent,
                 ],
               ),
@@ -452,7 +452,7 @@ class _CameraScreenState extends State<CameraScreen> {
                       ),
                       color: _isCapturing
                           ? Colors.grey
-                          : Colors.white.withOpacity(0.3),
+                          : Colors.white.withValues(alpha: 0.3),
                     ),
                     child: _isCapturing
                         ? const Padding(

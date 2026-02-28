@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'dart:async';
 import '../services/permission_manager.dart';
 import '../services/camera_module.dart';
 import '../services/location_service.dart';
@@ -35,17 +37,39 @@ class _CameraScreenState extends State<CameraScreen> {
   String? _permissionError;
   bool _isPermanentlyDenied = false;
   String _locationStatus = '';
+  bool _isOffline = false;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
 
   @override
   void initState() {
     super.initState();
     _initializeScreen();
+    _initializeConnectivityListener();
   }
 
   @override
   void dispose() {
+    _connectivitySubscription?.cancel();
     _cameraModule.dispose();
     super.dispose();
+  }
+
+  /// Initialize connectivity listener for offline indicator
+  Future<void> _initializeConnectivityListener() async {
+    // Check initial connectivity
+    final connectivityResult = await Connectivity().checkConnectivity();
+    setState(() {
+      _isOffline = connectivityResult.contains(ConnectivityResult.none);
+    });
+
+    // Listen for connectivity changes
+    _connectivitySubscription = Connectivity().onConnectivityChanged.listen(
+      (List<ConnectivityResult> results) {
+        setState(() {
+          _isOffline = results.contains(ConnectivityResult.none);
+        });
+      },
+    );
   }
 
   /// Initialize screen by requesting permissions and setting up camera
@@ -461,10 +485,46 @@ class _CameraScreenState extends State<CameraScreen> {
           child: CameraPreview(controller),
         ),
 
+        // Offline indicator
+        if (_isOffline)
+          Positioned(
+            top: 16,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.cloud_off,
+                      size: 16,
+                      color: Colors.white,
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      'Offline - using GPS coordinates only',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
         // Error message overlay
         if (_errorMessage != null && _cameraModule.isInitialized)
           Positioned(
-            top: 0,
+            top: _isOffline ? 56 : 0,
             left: 0,
             right: 0,
             child: Container(
@@ -481,36 +541,40 @@ class _CameraScreenState extends State<CameraScreen> {
         // Location status overlay
         if (_locationStatus.isNotEmpty)
           Positioned(
-            top: 16,
+            top: _isOffline ? 56 : 16,
             left: 0,
             right: 0,
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            child: Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Text(
-                      _locationStatus,
-                      style: const TextStyle(color: Colors.white),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(
+                        _locationStatus,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

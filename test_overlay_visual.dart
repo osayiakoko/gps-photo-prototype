@@ -27,28 +27,29 @@ void main() async {
 Lat 6.58408° Long 3.357861°
 Friday, 27/02/2026 02:39 PM GMT +01:00''';
   
-  // Draw overlay
+  // Draw overlay with new larger settings
   final lines = locationText.split('\n');
   
-  // Select font based on image size
-  final font = img.arial48; // For 1920x1080
+  // Always use largest font for better readability
+  final font = img.arial48;
   final lineHeight = font.lineHeight;
   final charWidth = lineHeight ~/ 2;
   
-  // Padding and spacing
-  final textPadding = 20;
+  // Increased padding and spacing
+  final textPadding = 30; // Increased from 20
   final imagePadding = 20;
-  final lineSpacing = 8;
+  final lineSpacing = 12; // Increased from 8
   
   // Calculate text width
   final maxLineLength = lines.map((line) => line.length).reduce((a, b) => a > b ? a : b);
   final textWidth = maxLineLength * charWidth;
   
-  // Calculate total height
-  final totalHeight = (lines.length * lineHeight) + ((lines.length - 1) * lineSpacing) + (textPadding * 2);
+  // Make overlay span 80% of screen width
+  final targetWidth = (image.width * 0.8).round();
+  final bgWidth = textWidth > targetWidth ? textWidth + (textPadding * 2) : targetWidth;
   
-  // Background dimensions
-  final bgWidth = textWidth + (textPadding * 2);
+  // Calculate total height with increased spacing
+  final totalHeight = (lines.length * lineHeight) + ((lines.length - 1) * lineSpacing) + (textPadding * 2);
   final bgHeight = totalHeight;
   
   // Position (bottom-left)
@@ -57,9 +58,10 @@ Friday, 27/02/2026 02:39 PM GMT +01:00''';
   
   print('Overlay dimensions: ${bgWidth}x$bgHeight');
   print('Overlay position: ($bgX, $bgY)');
+  print('Overlay spans ${((bgWidth / image.width) * 100).toStringAsFixed(1)}% of screen width');
   
-  // Draw semi-transparent black background
-  final backgroundColor = img.ColorRgba8(0, 0, 0, (255 * 0.8).round());
+  // Draw semi-transparent black background (85% opacity)
+  final backgroundColor = img.ColorRgba8(0, 0, 0, (255 * 0.85).round());
   img.fillRect(
     image,
     x1: bgX,
@@ -92,5 +94,6 @@ Friday, 27/02/2026 02:39 PM GMT +01:00''';
   await file.writeAsBytes(jpegBytes);
   
   print('✓ Test image saved to: ${file.absolute.path}');
-  print('Open this file to see how the overlay looks!');
+  print('Open this file to see how the larger overlay looks!');
+  print('The text should now be much more visible and span most of the screen width.');
 }

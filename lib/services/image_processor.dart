@@ -64,8 +64,9 @@ class ImageProcessor {
 
   /// Draw text with semi-transparent background on image.
   ///
-  /// Positions text at bottom-left with padding and draws a
+  /// Positions text at bottom with padding and draws a
   /// semi-transparent black background behind white text for readability.
+  /// Uses larger text that spans most of the screen width.
   ///
   /// Parameters:
   /// - [image]: Image to draw on
@@ -80,50 +81,49 @@ class ImageProcessor {
     final lines = text.split('\n');
     if (lines.isEmpty) return;
 
-    // Select appropriate font based on image size
-    // The image package has limited fonts: arial14, arial24, arial48
-    img.BitmapFont font;
-    if (image.width < 1000) {
-      font = img.arial14; // Small images
-    } else if (image.width < 1500) {
-      font = img.arial24; // Medium images
-    } else {
-      font = img.arial48; // Large images (1920x1080 and above)
-    }
+    // Use arial24 for better fit - still readable but won't overflow
+    // This ensures even long addresses fit within the screen
+    final font = img.arial24;
 
     // Calculate actual line height based on font
-    // arial14 = ~14px, arial24 = ~24px, arial48 = ~48px
     final lineHeight = font.lineHeight;
-    final charWidth = lineHeight ~/ 2; // Approximate character width
     
-    // Padding and spacing
-    final textPadding = 20;
+    // For arial24, character width is approximately 14-15 pixels
+    final charWidth = 15;
+    
+    // Padding and spacing adjusted for smaller font
+    final textPadding = 25;
     final imagePadding = 20;
-    final lineSpacing = 8; // Fixed spacing between lines
+    final lineSpacing = 10;
 
     // Calculate text width based on longest line
     final maxLineLength = lines.map((line) => line.length).reduce((a, b) => a > b ? a : b);
-    final textWidth = maxLineLength * charWidth;
+    final estimatedTextWidth = maxLineLength * charWidth;
 
-    // Calculate total height
+    // Calculate background width
+    var bgWidth = estimatedTextWidth + (textPadding * 2);
+    
+    // Cap at image width minus margins (ensure it fits on screen)
+    final maxAllowedWidth = image.width - (imagePadding * 2);
+    if (bgWidth > maxAllowedWidth) {
+      bgWidth = maxAllowedWidth;
+    }
+
+    // Calculate total height with increased spacing
     final totalHeight = (lines.length * lineHeight) + ((lines.length - 1) * lineSpacing) + (textPadding * 2);
-
-    // Calculate background rectangle dimensions
-    final bgWidth = textWidth + (textPadding * 2);
     final bgHeight = totalHeight;
 
-    // Calculate position (bottom-left with padding)
+    // Position at bottom-left with padding
     final bgX = imagePadding;
     final bgY = image.height - bgHeight - imagePadding;
 
-    // Ensure background doesn't go off screen
-    if (bgY < 0 || bgX + bgWidth > image.width) {
-      // Fallback: reduce padding if overlay is too large
+    // Safety check: if overlay is too tall, skip drawing
+    if (bgY < 0) {
       return;
     }
 
-    // Draw semi-transparent black background (0.8 opacity for better readability)
-    final backgroundColor = img.ColorRgba8(0, 0, 0, (255 * 0.8).round());
+    // Draw semi-transparent black background (0.85 opacity for better readability)
+    final backgroundColor = img.ColorRgba8(0, 0, 0, (255 * 0.85).round());
     img.fillRect(
       image,
       x1: bgX,

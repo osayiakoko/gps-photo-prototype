@@ -45,5 +45,12 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- GPS Photo Capture permissions -->
+	<key>NSCameraUsageDescription</key>
+	<string>This app requires camera access to capture photos of customers and their stores.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app requires location access to embed GPS coordinates on captured photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app requires photo library access to save captured photos with embedded location information.</string>
 </dict>
 </plist>
